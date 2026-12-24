@@ -7,7 +7,7 @@ AbuseShield no trata a todos los clientes como un navegador moderno. La capacida
 | Navegador | Cookies, JavaScript, navegación y recursos | Prueba interactiva o PoW de navegador | Que una pausa, bloqueador o extensión sea abuso |
 | API | Método, ruta, cabeceras, autenticación y ritmo | Respuesta estructurada y `Retry-After` temporal | Que deba resolver un reto visual HTML |
 | Webhook | Firma, idempotencia, reintentos y origen declarado | Validación de firma y ventana de replay | Que un reintento legítimo sea una campaña |
-| App nativa | Sobre móvil v2 y atestación (`play_integrity` / `apple_app_attest`) | Verificación del proveedor o modo `shadow` | Que el User-Agent pruebe integridad |
+| App nativa | Sobre móvil v2 y atestación (`play_integrity` / `apple_app_attest`) | Verificación del proveedor en `enforce`, o `transport_only` | Que el User-Agent pruebe integridad |
 | WebView | Parte de las capacidades de un navegador + puente nativo | Transporte normal o puente nativo hacia la app | Que soporte cookies, JS o almacenamiento igual que un navegador de escritorio |
 | Dispositivo limitado | HTTP básico, poco almacenamiento o JS ausente | Reintento temporal acotado | Que la falta de una señal sea una señal hostil |
 

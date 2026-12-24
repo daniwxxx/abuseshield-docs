@@ -1,27 +1,27 @@
 # Tu primera hora con AbuseShield
 
 Este recorrido termina con una edición levantada, una solicitud comprobada y
-una forma clara de detenerla sin borrar estado. Usa `core` para aprender el
-flujo mínimo; elige `operations` si también quieres abrir la consola.
+una forma clara de detenerla sin borrar estado. Usá `core` para conocer el recorrido mínimo. Elegí `operations` si también
+querés abrir la consola.
 
 ## Antes de empezar
 
-Necesitas la copia completa del repositorio, Docker Engine y Compose `2.24.4` o
-posterior. Confirma que Docker responde:
+Necesitás la copia completa del repositorio, Docker Engine y Compose `5.x`
+(`5.5.1` o posterior). Confirmá que Docker responde:
 
 ```bash
 docker compose version
 docker info
 ```
 
-Si el segundo comando falla, todavía no hay un problema de AbuseShield. Resuelve
+Si el segundo comando falla, todavía no hay un problema de AbuseShield. Resolvé
 el servicio de Docker o el acceso de tu usuario con [Resolver problemas](problemas.md).
 
 ## 1. Elige un recorrido
 
 ```mermaid
 flowchart TD
-    inicio[¿Qué quieres comprobar?] --> minimo[Protección y estado compartido]
+    inicio[¿Qué querés comprobar?] --> minimo[Protección y estado compartido]
     inicio --> visible[Protección con consola y métricas]
     minimo --> core[core]
     visible --> operations[operations]
@@ -29,7 +29,7 @@ flowchart TD
     operations --> comando2[./abuseshield up operations]
 ```
 
-No necesitas elegir todas las funciones el primer día. Las ediciones mayores
+No necesitás elegir todas las funciones el primer día. Las ediciones mayores
 añaden servicios y operación; no corrigen una integración incompleta.
 
 ## 2. Arranca y espera la comprobación
@@ -45,7 +45,7 @@ El primer comando construye lo que falte, genera claves persistentes, espera las
 comprobaciones de salud y ejecuta el diagnóstico. El segundo permite repetir esa
 revisión.
 
-También puedes usar Compose directamente desde `deploy/editions/core`:
+También podés usar Compose directamente desde `deploy/editions/core`:
 
 ```bash
 docker compose up --build --detach --wait --wait-timeout 900
@@ -53,7 +53,7 @@ docker compose ps --all
 ```
 
 Ese camino levanta la misma edición y conserva el nombre de proyecto definido
-por ella. No ejecuta todas las comprobaciones del CLI; vuelve a la raíz y usa
+por ella. No ejecuta todas las comprobaciones del CLI; volvé a la raíz y usá
 `./abuseshield doctor core` antes de considerar cerrado el arranque.
 
 ## 3. Comprueba la entrada
@@ -63,7 +63,7 @@ curl -i http://127.0.0.1:8080/
 curl -k -i https://127.0.0.1:8443/
 ```
 
-Lee tres cosas:
+Revisá tres cosas:
 
 1. Hubo una respuesta HTTP; una conexión rechazada o un timeout es un fallo de despliegue
 2. `X-AbuseShield-Action` muestra la acción pública cuando corresponde
@@ -90,7 +90,7 @@ esa superficie no forma parte de la edición.
 
 ## 5. Distingue “levantado” de “integrado”
 
-Al terminar esta guía, AbuseShield responde. Todavía debes demostrar que el
+Al terminar esta guía, AbuseShield responde. Todavía tenés que comprobar que el
 tráfico de tu aplicación atraviesa esa entrada y que el origen no acepta una
 ruta pública alternativa.
 
@@ -102,7 +102,7 @@ flowchart LR
     alternativa[Acceso público alternativo] -. debe estar cerrado .-> origen
 ```
 
-Sigue [Conectar tu aplicación](conectar-aplicacion.md). Allí se separan web,
+Seguí [Conectar tu aplicación](conectar-aplicacion.md). Allí se separan web,
 Laravel, API, Android e iOS sin declarar un cliente como navegador para forzar
 una comprobación distinta.
 
@@ -112,18 +112,18 @@ una comprobación distinta.
 ./abuseshield down core
 ```
 
-Los volúmenes permanecen. El siguiente arranque reutiliza claves y estado. Usa
+Los volúmenes permanecen. El siguiente arranque reutiliza claves y estado. Usá
 `--volumes` solo cuando quieras borrar deliberadamente los datos de esa edición.
 
 ## Tu resultado al cerrar
 
-Puedes dar esta primera hora por terminada cuando:
+Terminaste este recorrido cuando:
 
 - `status` o `doctor` aprueban la edición elegida
 - HTTP y HTTPS responden desde la propia máquina
-- sabes distinguir una decisión `403` de una conexión rota
-- conoces el identificador que permite investigar una solicitud
-- puedes detener y volver a levantar sin regenerar claves
+- sabés distinguir una decisión `403` de una conexión rota
+- conocés el identificador que permite investigar una solicitud
+- podés detener y volver a levantar sin regenerar claves
 
-Sigue con [Elegir una edición](ediciones.md), [Claves y acceso](claves.md) o
+Seguí con [Elegir una edición](ediciones.md), [Claves y acceso](claves.md) o
 [Instalar en un servidor](servidor.md), según tu próximo paso.

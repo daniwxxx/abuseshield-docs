@@ -1,6 +1,6 @@
 # Cambios y recuperación
 
-Antes de actualizar, guarda qué versión funciona y cómo volver a ella. Las
+Antes de actualizar, registrá qué versión funciona y cómo volver a ella. Las
 imágenes, las claves y los datos deben corresponder entre sí.
 
 ```mermaid
@@ -27,60 +27,68 @@ git rev-parse HEAD
 ./abuseshield config operations
 ```
 
-Si hay cambios locales, guarda también esos archivos: el identificador del
-commit no los contiene. Conserva de forma privada el `.env`, los certificados,
+Si hay cambios locales, guardá también esos archivos: el identificador del
+commit no los contiene. Conservá de forma privada el `.env`, los certificados,
 la configuración montada desde el host y las credenciales de proveedores.
 
 El script de backup rechaza la copia si detecta contenedores del proyecto en
 marcha. Archiva volúmenes de Docker, no hace una copia coordinada de bases de
-datos mientras escriben. Prepara una ventana de mantenimiento y detén
+datos mientras escriben. Prepará una ventana de mantenimiento y detené
 los servicios antes de archivarlos. Desde la carpeta de la edición:
 
 ```bash
 docker compose stop
 ```
 
-Después, desde la raíz:
+Después, desde la raíz, indicá el archivo privado que contiene la frase de paso:
 
 ```bash
-bash scripts/edition-backup.sh operations
+ABUSE_SHIELD_BACKUP_PASSPHRASE_FILE=/run/abuseshield-secrets/BACKUP_PASSPHRASE \
+  bash scripts/edition-backup.sh operations
 ```
 
 La carpeta de destino debe ser nueva; una copia anterior no se sobrescribe.
-Mantén los servicios detenidos mientras se archivan y asegúrate de que ningún
+Mantené los servicios detenidos mientras se archivan y comprobá que ningún
 otro proceso esté escribiendo en esos volúmenes.
 
-Revisa el manifiesto: un volumen marcado `not_created` no está dentro de la copia.
-El backup contiene secretos, no está cifrado y no incluye automáticamente los
-archivos montados desde el host. Guárdalo fuera de la máquina que vas a actualizar,
-en un almacenamiento privado, junto con los archivos anteriores.
+Revisá el manifiesto: un volumen marcado `not_created` no está dentro de la copia.
+Con la frase de paso configurada, el script cifra y autentica los archivos de los volúmenes.
+Sin ella, `encryption.mode` queda en `none`: los archivos contienen secretos sin cifrar.
+Guardá la copia y los archivos montados desde el host en almacenamiento privado fuera de
+la máquina. Conservá la frase de paso por separado y registrá el SHA-256 del manifiesto
+en un registro independiente del backup.
 
 ## Probar la versión nueva
 
-Ensaya primero en una instalación aparte, con otro nombre y otros puertos.
-Elige la versión a desplegar y, desde la carpeta de su edición:
+Probá primero en una instalación aparte, con otro nombre y otros puertos.
+Elegí la versión que vas a desplegar y, desde la raíz del repositorio:
 
 ```bash
 ./abuseshield up operations
 ./abuseshield status operations
 ```
 
-Comprueba una solicitud que llegue a tu aplicación, el acceso al panel y que el
+Comprobá una solicitud que llegue a tu aplicación, el acceso al panel y que el
 estado se conserve. No cambies al mismo tiempo la versión y la sensibilidad de
 las decisiones: después sería más difícil localizar la causa de una diferencia.
 
 ## Volver atrás
 
-Recupera el código y las imágenes compatibles con la copia. El script de restore
-requiere confirmación y reemplaza el contenido de los volúmenes seleccionados.
-Solo úsalo con archivos propios y confiables, tras verificar la copia en un
-entorno aparte. La ruta siguiente debe sustituirse por la de tu backup:
+Recuperá el código y las imágenes compatibles con la copia. Primero restaurá
+los volúmenes en un proyecto nuevo, sin detener el original. Usá el SHA-256
+registrado al aprobar el backup, no uno calculado a partir del archivo recibido.
+Sustituí la ruta y el valor de `APPROVED_MANIFEST_SHA256` por los del corte aprobado:
 
 ```bash
-bash scripts/edition-restore.sh operations /ruta/privada/al/backup --confirm
-./abuseshield up operations
-./abuseshield status operations
+ABUSE_SHIELD_BACKUP_PASSPHRASE_FILE=/run/abuseshield-secrets/BACKUP_PASSPHRASE \
+ABUSE_SHIELD_BACKUP_MANIFEST_SHA256="$APPROVED_MANIFEST_SHA256" \
+  bash scripts/edition-restore.sh operations /ruta/privada/al/backup --fresh-project operations-recovery
 ```
+
+Separá los puertos y los archivos montados antes de arrancar ese proyecto.
+Comprobá los registros restaurados y mantené el original intacto. El modo
+`--confirm` reemplaza los volúmenes de un destino existente; usalo únicamente
+durante una recuperación autorizada y después de comprobar la copia.
 
 La restauración no es una transacción: un error de disco o extracción puede
 dejar una recuperación parcial. No deseches la copia original al primer arranque.
@@ -91,7 +99,7 @@ Cambiar de `core` a `operations` crea por defecto otro conjunto de volúmenes.
 Las claves y el historial no se trasladan por usar un nombre de edición distinto.
 El restore comprueba la edición y no es una herramienta de conversión entre ellas.
 
-Prueba el destino por separado y define qué estado conservar antes de mover
+Probá el destino por separado y definí qué estado conservar antes de mover
 tráfico. La [política técnica de actualización](cambios.md)
 recoge los controles adicionales; no hay una migración universal de un comando
 entre todas las combinaciones de edición, versión e infraestructura.

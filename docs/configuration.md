@@ -25,10 +25,8 @@ Estas opciones deben habilitarse solo con una razón verificada y una ruta de vu
 - `ABUSE_SHIELD_ADMIN_DEBUG_RAW`: material crudo de administración, nunca público (`false`)
 - `ABUSE_SHIELD_RAW_TELEMETRY`: salida sensible, desactivada en producción (`false`)
 - `ABUSE_SHIELD_BACKUP_PASSPHRASE_FILE`: ruta al archivo de passphrase para backups sellados (`abuseshield-backup-v2`, PBKDF2-HMAC-SHA256 + AES-256-CBC + HMAC-SHA256)
-- `ABUSE_SHIELD_NATIVE_SHADOW`: comparación PHP/nativo sin cambiar enforcement
-- `ABUSE_SHIELD_NATIVE_ENFORCE`: promoción nativa, solo después de verificar equivalencia
 - `ABUSE_SHIELD_MOBILE_INTEGRITY`: validación de protocolo móvil v2 (`false` hasta configurar registro firmado y keyring)
-- `ABUSE_SHIELD_MOBILE_REGISTRY_MODE`: `shadow` durante observación inicial; `enforce` solo tras validar builds y proveedores reales
+- `ABUSE_SHIELD_MOBILE_REGISTRY_MODE`: `transport_only` por defecto (comprueba nonce y vínculo con la solicitud); `enforce` solo tras validar builds y proveedores reales. Cualquier otro valor, incluido `shadow`, detiene el arranque
 
 ## Secretos y archivos
 

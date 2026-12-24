@@ -1,6 +1,6 @@
 # AbuseShield
 
-Documentación pública (`0.1.7`) para poner AbuseShield delante de una aplicación, entender sus cuatro decisiones públicas (`allow`, `observe`, `challenge`, `block` y el resultado operacional `retry`), integrar clientes web/API/Android/iOS y operar los cambios sin adivinar.
+Documentación pública (`0.2.0-internal`) para poner AbuseShield delante de una aplicación, entender sus cuatro decisiones públicas (`allow`, `observe`, `challenge`, `block` y el resultado operacional `retry`), integrar clientes web/API/Android/iOS y operar los cambios sin adivinar.
 
 AbuseShield no trata una IP, una VPN o un navegador como una identidad humana. Lee el contexto disponible, aplica una respuesta acotada y deja una explicación verificable. Cuando falta información o cae una dependencia, la respuesta conserva la degradación visible sin inventar certezas.
 

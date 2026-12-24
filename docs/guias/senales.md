@@ -1,7 +1,7 @@
 # Qué observa y qué no puede concluir
 
 AbuseShield no decide por una etiqueta como “VPN”, “móvil” o “Firefox”. Reúne
-observaciones diferentes y comprueba si cuentan una historia coherente
+observaciones distintas y comprueba su coherencia.
 
 ## Familias de señales
 
@@ -30,17 +30,17 @@ flowchart LR
 ## Varias señales no siempre son varias pruebas
 
 Dos motores pueden mirar la misma observación. Que ambos reaccionen no convierte
-una única causa en dos pruebas independientes
+una única causa en dos pruebas independientes.
 
 Por eso una decisión fuerte necesita revisar el origen de la evidencia, no solo
 sumar puntuaciones. Una red compartida, un navegador limitado y una huella que
-cambió pueden describir el mismo contexto legítimo
+cambió pueden describir el mismo contexto legítimo.
 
 ## Cuando faltan datos
 
 Una app nativa, un webhook y un navegador no entregan las mismas señales. La
 ausencia esperada reduce lo que el sistema puede afirmar. No se rellena con una
-puntuación inventada ni se castiga por no parecer un navegador
+puntuación inventada ni se castiga por no parecer un navegador.
 
 ## Señales que merecen cuidado adicional
 
@@ -53,10 +53,10 @@ puntuación inventada ni se castiga por no parecer un navegador
 
 ## Cómo revisar una decisión
 
-1. Identifica la acción y su alcance
-2. Revisa qué observaciones fueron realmente independientes
-3. Comprueba qué datos faltaban o estaban degradados
-4. Compara con solicitudes legítimas de la misma ruta y tipo de cliente
-5. Ajusta la causa concreta antes de cambiar una regla global
+1. Identificá la acción y su alcance
+2. Revisá qué observaciones fueron realmente independientes
+3. Comprobá qué datos faltaban o estaban degradados
+4. Compará con solicitudes legítimas de la misma ruta y tipo de cliente
+5. Ajustá la causa concreta antes de cambiar una regla global
 
-La lista exacta de motores y sus contratos está en [Motores](../engines.md)
+La lista exacta de motores y sus contratos está en [Motores](../engines.md).

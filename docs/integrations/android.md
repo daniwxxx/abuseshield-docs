@@ -1,8 +1,9 @@
 # Android
 
-La integración Android usa Play Integrity Standard. AbuseShield implementa el
-endpoint de nonce, la verificación servidor contra Google y un cliente Kotlin en
-`clients/android/sdk`.
+El cliente Kotlin usa Play Integrity Standard. La edición móvil en modo
+`enforce` comprueba el token con Google antes de enviar la solicitud al origen.
+Los pasos de preparación del cliente se pueden probar con `transport_only`.
+Configurá el servidor con la [guía de integridad móvil](mobile-protocol.md).
 
 El cliente contiene dos fronteras explícitas:
 
@@ -21,33 +22,15 @@ con su cliente HTTP habitual.
 2. Crea una cuenta de servicio con el acceso mínimo necesario
 3. Registra package name, operaciones, métodos y paths en el registro móvil firmado
 4. Monta la credencial en `deploy/mobile-secrets/google-play-service-account.json`
-5. Empieza en `shadow`; no uses el resultado para endurecer decisiones hasta observar dispositivos reales
+5. Validá una build reconocida por Play en un entorno aislado antes de desplegar `enforce`
 
 Una app todavía no publicada puede probar el transporte y obtener un token,
 pero una build instalada por ADB no demuestra que Play reconozca esa versión.
 La protección HTTP del backend no requiere este proveedor. Consulta primero la
 [guía Android](../guias/android.md) para distinguir ambos caminos.
 
-Variables del runtime:
-
-```dotenv
-ABUSE_SHIELD_MOBILE_INTEGRITY=true
-ABUSE_SHIELD_MOBILE_REGISTRY_MODE=shadow
-ABUSE_SHIELD_MOBILE_REGISTRY_PATH=/run/abuseshield-mobile/mobile-registry.signed.json
-ABUSE_SHIELD_MOBILE_REGISTRY_KEYRING_PATH=/run/abuseshield-mobile/keyring.json
-ABUSE_SHIELD_MOBILE_PROVIDERS=play_integrity
-ABUSE_SHIELD_GOOGLE_PLAY_INTEGRITY=true
-ABUSE_SHIELD_GOOGLE_PLAY_CREDENTIALS_PATH=/run/abuseshield-mobile-secrets/google-play-service-account.json
-```
-
-El endpoint de decodificación de producción está limitado a HTTPS y `playintegrity.googleapis.com`. No apuntes esa variable a un proxy arbitrario.
-
-El bearer OAuth permanece en memoria del proceso; no se publica en Redis.
-Un lock compartido limita renovaciones simultáneas y devuelve
-`play_integrity_oauth_refresh_busy` a los procesos que no pueden adquirirlo.
-Esto limita la concurrencia, pero no elimina los intercambios OAuth de procesos
-fríos ni conserva tokens entre solicitudes PHP-FPM. Sin Redis, la protección de
-renovación queda limitada al proceso y no coordina otros workers.
+Para habilitar el proveedor en el runtime, usá la configuración de
+[Play Integrity en modo enforce](mobile-protocol.md).
 
 ## Flujo del cliente
 
@@ -75,7 +58,7 @@ cd clients/android
   :sdk:publishToMavenLocal
 ```
 
-Coordenadas Maven: `io.abuseshield:abuseshield-android:0.1.7-internal`.
+Coordenadas Maven: `io.abuseshield:abuseshield-android:0.2.0-internal`.
 El harness de `device-harness` no declara permisos, no abre red y no solicita un
 token. `scripts/verify-device.sh` lo instala, comprueba el vector en hardware,
 ejecuta una carrera acotada, valida foreground/background y lo desinstala incluso
@@ -90,10 +73,10 @@ dio `UNRECOGNIZED_VERSION`. El resultado observado fue `invalid`; el modo
 `allow`. Ninguno de esos dos últimos valores equivale a una app aprobada.
 La app requiere `io.abuseshield.mobile.probe` y la operación `probe` para
 `GET /` en el registro firmado; no se deja esa entrada habilitada por defecto.
-[Construcción y uso del diagnóstico](../guias/android.md).
+[Construcción y uso del diagnóstico](android.md).
 
 Si no dispones de distribución por Play, puedes ejecutar la [comprobación de
-Android Key Attestation](../guias/android.md)
+Android Key Attestation](android.md)
 en un teléfono autorizado por ADB. Valida fuera del servidor una clave
 atestada, la APK instalada, un reto fresco y el estado de arranque. No sustituye
 Play Integrity ni cambia la decisión del runtime.
@@ -132,13 +115,11 @@ Este fragmento pertenece dentro de `tenants.<tenant>.apps` de un registro comple
 | Nonce busy | Evita dos envíos concurrentes de la misma operación |
 | Challenge HTTP | Sigue el contrato de API; no abras una pantalla web por defecto |
 
-## Verificar el lado servidor
+## Verificar el lado servidor y el SDK Android
 
 ```bash
-vendor/bin/phpunit -c build/phpunit.xml \
-  tests/PlayIntegrityProviderTest.php \
-  tests/MobileIntegrityServiceTest.php \
-  tests/RuntimeProductionReadinessGuardTest.php
+cd native/go && go test -count=1 ./mobileintegrity/...
+cd clients/android && ./gradlew :sdk:test
 ```
 
 El protocolo, el adaptador y la decodificación servidor se han ejecutado con

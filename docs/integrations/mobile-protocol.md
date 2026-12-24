@@ -1,13 +1,9 @@
 # Protocolo móvil v2
 
-Esta página define el contrato que el servidor implementa. Android e iOS deben producir exactamente los mismos bytes antes de pedir la prueba al proveedor.
-
-El registro firmado y el keyring público se cargan como archivos regulares,
-sin enlaces simbólicos ni escritura para grupo u otros. Se comprueban identidad
-y tamaño del archivo antes y después de leerlo mediante el mismo descriptor.
-El UID del host puede diferir del usuario PHP del contenedor. Mantén el montaje
-en solo lectura y su directorio bajo control del operador. La firma verifica el
-contenido; las comprobaciones del archivo no sustituyen esa autenticación.
+Android e iOS vinculan la prueba del proveedor a una solicitud concreta. El
+runtime Go comprueba el vínculo local y el uso único del nonce. En modo
+`enforce` verifica el proveedor antes de enviar la solicitud a la API.
+`transport_only` comprueba el protocolo. [Configuración del origen móvil](mobile-protocol.md).
 
 ## Secuencia
 
@@ -17,7 +13,8 @@ contenido; las comprobaciones del archivo no sustituyen esa autenticación.
 4. Calcula `provider_binding` con nonce y contexto de la operación
 5. Pide a Play Integrity o App Attest una prueba ligada a `provider_binding`
 6. Envía la solicitud original y el sobre v2 en `X-AbuseShield-Mobile-Integrity`
-7. El servidor valida registro, binding, actor, nonce y prueba del proveedor
+7. El servidor compara el vínculo y consume el nonce del despliegue. Sin un
+   veredicto del proveedor registra `mobile_provider_unverified`
 
 No cambies body, query, método o nonce entre los pasos 3 y 6.
 
@@ -30,7 +27,8 @@ Content-Type: application/json
 {"operation":"login","app_id":"com.example.android","method":"POST","path":"/v1/login"}
 ```
 
-El body admite como máximo 2 KiB por defecto. Un request desactivado, mal formado o fuera del registro no consume el presupuesto de emisión. El endpoint no acepta el tenant ni datos de identidad aportados por el cliente.
+El handler limita la lectura del body a 4 KiB. El despliegue elige el tenant;
+enviar otro en el JSON no cambia dónde se guarda el nonce.
 
 Respuesta:
 
@@ -96,7 +94,8 @@ provider_binding: d3b85d17d53c7a5a9ff887997e7c00e9e7c50819cc891729fe4c90ac0bdf46
 
 ## Sobre HTTP
 
-El valor del header puede ser JSON o JSON codificado como base64url sin padding. Base64url evita problemas con proxies y es la forma recomendada.
+Codifica el siguiente JSON como base64url sin padding antes de enviarlo.
+El runtime Go no acepta JSON literal en esta cabecera.
 
 ```json
 {
@@ -129,25 +128,23 @@ En iOS, `proof` contiene el objeto App Attest codificado en base64url y `key_id`
 
 ## Consumo y reintentos
 
-El nonce pasa por `issued` → `reserved` → `committed`.
+El nonce vence en 120 segundos. Si el vínculo no coincide, la comprobación
+termina antes de consumirlo. Tras esa comprobación, Redis lee y elimina el
+registro en una operación; no hay reserva ni liberación posterior. Un nonce
+consumido o vencido ya no sirve. Si el almacén falla, el runtime informa
+`mobile_nonce_store_unavailable`: no clasifica el fallo como reutilización.
 
-- Mientras una verificación conserva la lease, otra llamada recibe `mobile_nonce_busy`
-- Un resultado terminal, válido o inválido, consume el nonce
-- Una caída temporal marcada `retryable` libera la reserva
-- El reintento debe usar el mismo nonce y el mismo request completo
-- Cambiar query o body durante el reintento cambia el binding y se rechaza
-- Una lease vencida puede recuperarse, siempre antes del vencimiento del nonce
-- Redis ausente responde `unavailable` cuando el estado compartido es obligatorio
-
-El cliente respeta `Retry-After` cuando existe y no solicita nonces en bucle. Los límites se aplican por actor, red y tenant.
+En la respuesta de `/v1/sdk/evaluate`, cuando falta el veredicto del proveedor,
+`closed` devuelve 503 salvo que ya
+exista un bloqueo por otro motivo. Con `open` se mantiene la decisión basada
+en las demás señales. Ninguna de las dos políticas concede confianza móvil.
 
 ## Verificación del contrato
 
 ```bash
-vendor/bin/phpunit -c build/phpunit.xml \
-  tests/MobileIntegrityServiceTest.php \
-  tests/MobileIntegrityRegistryTest.php \
-  tests/ProductionMobileRegistryValidatorTest.php
+(cd native/go && go test -count=1 ./mobileintegrity/... ./wafruntime)
+(cd clients/android && ./gradlew :sdk:test)
+(cd clients/ios/sdk && swift test)
 ```
 
-Estas pruebas validan el protocolo del servidor. No validan proveedores sobre hardware físico.
+Estas pruebas validan el protocolo del servidor Go y los SDKs móviles. No validan proveedores sobre hardware físico.

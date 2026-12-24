@@ -1,6 +1,6 @@
 # Guía de documentación
 
-La documentación está ordenada por tarea y por nivel de detalle (`0.1.7`).
+La documentación está ordenada por tarea y por nivel de detalle (`0.2.0-internal`).
 
 ## Recorrido recomendado
 

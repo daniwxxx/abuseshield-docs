@@ -1,36 +1,31 @@
 # iOS
 
-La integración iOS usa App Attest. AbuseShield gestiona nonce, replay, registro y política, pero delega la validación criptográfica de attestation y assertions a un servicio configurado por el operador. No existe SDK Swift ni verificador App Attest completo dentro de este repositorio.
-
-## Componentes necesarios
-
-- App con la capacidad App Attest habilitada
-- Gestión de key ID y attestation en el backend
-- Verificador que valide objetos App Attest según Apple
-- Secreto HMAC compartido solo entre AbuseShield y ese verificador
-- Registro móvil firmado con bundle ID, operaciones y rutas
+El SDK Swift produce sobres App Attest. El modo `enforce` admite un
+verificador nativo con estado en Redis o un verificador delegado desplegado por
+el operador. La [guía de integridad móvil](mobile-protocol.md)
+describe ambos. La prueba con un iPhone físico sigue siendo parte de la
+aceptación.
 
 Apple describe el challenge de un solo uso, la attestation inicial y las assertions posteriores en [Validating apps that connect to your server](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server).
 
-## Configurar el runtime
+## Configurar el backend delegado
+
+Para usar el backend nativo, consultá la [configuración de la edición](mobile-protocol.md).
 
 ```dotenv
 ABUSE_SHIELD_MOBILE_INTEGRITY=true
-ABUSE_SHIELD_MOBILE_REGISTRY_MODE=shadow
+ABUSE_SHIELD_MOBILE_REGISTRY_MODE=enforce
 ABUSE_SHIELD_MOBILE_REGISTRY_PATH=/run/abuseshield-mobile/mobile-registry.signed.json
 ABUSE_SHIELD_MOBILE_REGISTRY_KEYRING_PATH=/run/abuseshield-mobile/keyring.json
 ABUSE_SHIELD_MOBILE_PROVIDERS=apple_app_attest
+ABUSE_SHIELD_APPLE_ATTEST_BACKEND=delegated
 ABUSE_SHIELD_APPLE_ATTEST_VERIFIER_URL=https://verifier.internal.example/v1/verify
 ABUSE_SHIELD_APPLE_ATTEST_SIGNING_SECRET_PATH=/run/abuseshield-mobile-secrets/apple-attest-signing-secret
 ```
 
 El verificador debe estar en una red confiable, usar HTTPS y autenticar request y response con el contrato HMAC del adaptador. La referencia de tenant enviada es derivada; no se envía el tenant crudo.
 
-`APP_DEBUG` no desactiva TLS. Para desarrollar un verificador en el mismo host,
-la excepción `ABUSE_SHIELD_APPLE_ATTEST_ALLOW_LOCAL_HTTP=true` requiere además
-`APP_ENV=local` o `testing` y debug activo. Solo permite HTTP a `127.0.0.1`, `::1`
-o `localhost`; no sigue redirecciones ni usa el proxy del entorno para ese HTTP.
-HTTPS sigue verificando el certificado también en desarrollo.
+El adaptador exige HTTPS en todos los entornos y rechaza redirecciones.
 
 ## Flujo de la app
 
@@ -42,7 +37,7 @@ HTTPS sigue verificando el certificado también en desarrollo.
 6. Codifica el objeto App Attest en base64url sin padding
 7. Envía `key_id`, `proof_type`, `proof_encoding=base64url` y `proof` en el sobre v2
 
-El adaptador de AbuseShield no interpreta CBOR, certificados, contador o public key. Esas comprobaciones pertenecen al verificador delegado, que devuelve un resultado normalizado y firmado.
+En modo delegado, el servicio externo interpreta CBOR, valida los certificados y compara el contador. En modo nativo, Go realiza esas comprobaciones y actualiza el contador en Redis.
 
 ## Contrato del verificador
 
@@ -122,13 +117,11 @@ El verificador firma los bytes exactos de esa respuesta en `X-AbuseShield-Provid
 
 Estos casos pierden evidencia o solicitan otra comprobación; no justifican un bloqueo por sí solos.
 
-## Verificar el lado servidor
+## Verificar el lado servidor y el SDK Swift
 
 ```bash
-vendor/bin/phpunit -c build/phpunit.xml \
-  tests/AppleAppAttestProviderTest.php \
-  tests/MobileIntegrityServiceTest.php \
-  tests/RuntimeProductionReadinessGuardTest.php
+cd native/go && go test -count=1 ./mobileintegrity/...
+cd clients/ios/sdk && swift test
 ```
 
 Hace falta una prueba adicional en iPhone o iPad físico con el entitlement, entorno y servidor reales. El repositorio no contiene esa evidencia.

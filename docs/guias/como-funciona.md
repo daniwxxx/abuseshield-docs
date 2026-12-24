@@ -34,7 +34,7 @@ puerto o dominio, esa entrada alternativa evita AbuseShield.
 Fuente canónica: [Canon de decisiones](../reference/decision-canon.md)
 (`retry` es resultado operacional, no quinta decisión).
 
-| Respuesta | Qué vive la persona o el cliente | Qué revisa el operador |
+| Respuesta | Respuesta al cliente | Qué podés revisar |
 |---|---|---|
 | `allow` | La solicitud continúa | No apareció presión suficiente para intervenir |
 | `observe` | Continúa sin una prueba adicional | Hay señales que conviene conservar y comparar |
@@ -93,12 +93,12 @@ convierte automáticamente en válida o inválida.
 
 ## Lo que debes conectar tú
 
-Levantar los contenedores no descubre tu aplicación. Debes decidir qué rutas
+Levantar los contenedores no descubre tu aplicación. Definí qué rutas
 pasan por AbuseShield y cerrar cualquier camino público alternativo al origen.
-Empieza con [tu primera hora](primera-hora.md), luego elige la integración
+Empezá con [tu primera hora](primera-hora.md) y elegí la integración
 [web](../integrations/web.md), [Laravel](../integrations/laravel.md),
 [Android](../integrations/android.md), [iOS](../integrations/ios.md) o
 [WebView/API](../integrations/webview-api.md).
 
-Para revisar invariantes, autoridad y fallos exactos, usa la
+Para revisar invariantes, autoridad y fallos exactos, consultá la
 [arquitectura técnica](../architecture.md).

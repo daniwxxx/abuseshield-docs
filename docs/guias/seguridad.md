@@ -33,7 +33,7 @@ procesos que ya no reconocen los mismos datos
 
 - publica solo la entrada necesaria para el tráfico
 - conserva la consola y los paneles en una red privada o un acceso autenticado
-- no publiques PHP-FPM, Redis, bases de datos ni servicios de análisis
+- no publiques `abuseshield-app`, Redis, bases de datos ni servicios de análisis
 - declara los servidores intermediarios exactos que pueden aportar datos internos
 - evita rangos que confían en cualquier dirección de Internet
 

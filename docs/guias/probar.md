@@ -25,13 +25,13 @@ flowchart TD
 
 ## Recorrido mínimo
 
-1. Registra la revisión del código y la edición
-2. Ejecuta `./abuseshield status <edición>`
-3. Envía una solicitud normal a través de la entrada pública prevista
-4. Confirma que la aplicación ejecutó la operación una sola vez
-5. Provoca una intervención autorizada y confirma que el origen no se ejecutó
+1. Registrá la revisión del código y la edición
+2. Ejecutá `./abuseshield status <edición>`
+3. Enviá una solicitud normal a través de la entrada pública prevista
+4. Confirmá que la aplicación ejecutó la operación una sola vez
+5. Provocá una intervención autorizada y confirmá que el origen no se ejecutó
 6. Localiza ambas solicitudes con su identificador
-7. Reinicia la dependencia elegida y comprueba degradación y recuperación
+7. Reiniciá la dependencia elegida y comprobá degradación y recuperación
 
 ## Clientes que no debes mezclar
 
@@ -48,15 +48,15 @@ Una prueba de navegador no cierra una integración móvil. Una petición hecha c
 
 ## Redes y personas legítimas
 
-Incluye redes compartidas, VPN, bloqueadores, conexiones lentas, cambios entre
+Incluí redes compartidas, VPN, bloqueadores, conexiones lentas, cambios entre
 Wi-Fi y datos, sesiones largas y errores normales de una persona. Etiqueta esos
 casos antes de mirar el resultado para no convertir una suposición en evidencia
 
 ## Laboratorio
 
-Usa solo infraestructura propia o autorizada. Separa los resultados del
+Usá solo infraestructura propia o autorizada. Separá los resultados del
 laboratorio y del uso humano. Un generador de tráfico sirve para reproducir una
 condición, pero no reemplaza la conducta de una persona
 
 Continúa con [Compatibilidad de clientes](../compatibility.md) o el
-[laboratorio local acotado](../deployments.md)
+[laboratorio local acotado](../compatibility.md)

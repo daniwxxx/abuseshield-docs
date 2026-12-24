@@ -1,6 +1,6 @@
 # Claves y acceso
 
-Para el primer arranque puedes dejar las claves sin definir. AbuseShield genera
+Para el primer arranque podés dejar las claves sin definir. AbuseShield genera
 valores distintos y los conserva en el volumen `edition_secrets` de tu proyecto.
 Volver a arrancar no genera otro juego de claves.
 
@@ -19,12 +19,12 @@ privada, sin grabación ni pantalla compartida:
 ./abuseshield access operations --show-secrets
 ```
 
-Usa `ABUSE_SHIELD_ADMIN_TOKEN` en el panel operativo. Para Grafana, el usuario inicial
-es `admin` y la contraseña es `GF_PASSWORD`. Sustituye `operations` si usas otra
+Usá `ABUSE_SHIELD_ADMIN_TOKEN` en el panel operativo. Para Grafana, el usuario inicial
+es `admin` y la contraseña es `GF_PASSWORD`. Sustituí `operations` si usás otra
 edición con paneles. En `core` no hay consola habilitada por defecto.
 
-Con Compose directo, desde la carpeta de la edición, puedes leer solo la clave
-que necesitas:
+Con Compose directo, desde la carpeta de la edición, podés leer solo la clave
+que necesitás:
 
 ```bash
 docker compose exec -T app cat /run/abuseshield-secrets/ABUSE_SHIELD_ADMIN_TOKEN
@@ -33,17 +33,17 @@ docker compose exec -T app cat /run/abuseshield-secrets/ABUSE_SHIELD_ADMIN_TOKEN
 ## Aportar tus propias claves
 
 Hazlo antes del primer arranque. En la carpeta de la edición, crea un `.env`
-privado y añade únicamente las variables que vas a cambiar. No copies sin editar
+privado y agregá únicamente las variables que vas a cambiar. No copies sin editar
 `.env.example`: contiene valores de referencia que el arranque rechaza.
 
-Para generar un valor puedes ejecutar:
+Para generar un valor podés ejecutar:
 
 ```bash
 openssl rand -hex 32
 ```
 
 Coloca ese resultado después de `ABUSE_SHIELD_PRIVACY_KEY=` en el archivo.
-Genera otro valor para cada clave adicional, guarda y restringe el acceso:
+Generá otro valor para cada clave adicional, guardalo y restringí el acceso:
 
 ```bash
 chmod 600 .env
@@ -51,7 +51,7 @@ chmod 600 .env
 ```
 
 Antes, `./abuseshield setup operations` desde la raíz prepara un `.env`
-con claves generadas y valida su contenido. Esa preparación usa PHP y OpenSSL
+con claves generadas y valida su contenido. Esa preparación usa Python 3 y OpenSSL
 del equipo; no es necesaria para la preparación automática dentro de Docker.
 
 | Nombre en la configuración | Para qué se usa |
@@ -71,7 +71,7 @@ Si un volumen ya contiene una clave y aportas otra distinta, el arranque devuelv
 en las bases de datos.
 
 Para conservar la instalación, retira de tu `.env` la variable contradictoria
-y vuelve a arrancar. Para rotar credenciales, prepara el cambio coordinado de los
+y volvé a arrancar. Para rotar credenciales, prepará el cambio coordinado de los
 servicios afectados y una copia recuperable. Borrar `edition_secrets` no es un
 procedimiento de rotación.
 
@@ -83,4 +83,4 @@ contenerlas y necesitan almacenamiento privado.
 
 Las credenciales de Apple y Google se obtienen en sus plataformas y se configuran
 aparte. El arranque no registra una app ni acredita dispositivos automáticamente:
-consulta [Android](../integrations/android.md) o [iOS](../integrations/ios.md).
+consultá [Android](../integrations/android.md) o [iOS](../integrations/ios.md).

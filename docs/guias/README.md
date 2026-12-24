@@ -1,20 +1,20 @@
 # Usar AbuseShield
 
-Empieza por un recorrido corto. La referencia técnica queda separada para cuando
-necesites cambiar un contrato, una señal o una frontera de confianza
+Elegí la guía de la tarea que querés resolver. Consultá Referencia cuando
+necesites modificar un contrato, una señal o una frontera de confianza.
 
 ```mermaid
 flowchart LR
-    need{Qué necesitas hacer} --> guide[Guía paso a paso]
-    guide --> result[Resultado que puedes comprobar]
-    result --> detail{Necesitas implementar o auditar}
-    detail -->|No| done[Termina aquí]
+    need{Qué necesitás hacer} --> guide[Guía paso a paso]
+    guide --> result[Resultado que podés comprobar]
+    result --> detail{Necesitás implementar o auditar}
+    detail -->|No| done[Terminá aquí]
     detail -->|Sí| reference[Referencia técnica]
 ```
 
-Las guías explican una tarea completa, quién debe hacer cada parte y cómo saber
-si terminó. La referencia conserva nombres exactos, formatos, fórmulas y casos
-de fallo para quien implementa o revisa el sistema
+Cada guía empieza con los requisitos de una tarea y termina con el resultado
+que podés comprobar. Consultá Referencia para revisar formatos, fórmulas y
+casos de fallo sin mezclar esos contratos con los pasos de uso.
 
 ## Empezar
 
@@ -27,19 +27,19 @@ de fallo para quien implementa o revisa el sistema
 
 El primer arranque puede generar y conservar sus propias claves. Publicarlo en
 Internet es un paso posterior que necesita HTTPS y un origen sin acceso público
-alternativo
+alternativo.
 
 ## Conectar una aplicación
 
-Empieza por [elegir el tipo de aplicación](conectar-aplicacion.md) y continúa por
-un solo camino
+Elegí el [tipo de aplicación](conectar-aplicacion.md) y seguí el recorrido
+correspondiente.
 
 | Cliente | Guía de uso | Estado actual |
 |---|---|---|
 | Web o Laravel | [Conectar una web](web.md) | Integración servidor disponible |
 | API, webhook o WebView | [Conectar un cliente limitado](api-webview.md) | Contrato HTTP disponible, adaptación del cliente necesaria |
 | Android | [Conectar Android](android.md) | Cliente Kotlin y servidor disponibles; validación final de Google pendiente |
-| iOS | [Conectar iOS](ios.md) | Adaptador App Attest disponible, biblioteca y verificador pendientes |
+| iOS | [Conectar iOS](ios.md) | Cliente Swift y verificación nativa o delegada disponibles; aceptación en dispositivo físico pendiente |
 
 ## Entender las decisiones
 
@@ -47,7 +47,7 @@ un solo camino
 |---|---|
 | Cómo se conectan entrada, memoria y aplicación | [Cómo están conectadas las piezas](arquitectura.md) |
 | Qué observa y qué no puede concluir | [Señales y límites](senales.md) |
-| Qué se guarda y qué debes ocultar | [Privacidad y datos](privacidad.md) |
+| Qué se guarda y qué debés ocultar | [Privacidad y datos](privacidad.md) |
 | Qué configuración debe impedir el arranque | [Mantener una instalación segura](seguridad.md) |
 | Dónde cambiar una opción sin mezclar responsabilidades | [Configurar sin perder el camino](configuracion.md) |
 
@@ -76,7 +76,7 @@ flowchart LR
 ```
 
 Este dibujo describe la integración: arrancar los contenedores no conecta por
-sí solo una tienda, una API o una app que ya tengas. Sigue
+sí solo una tienda, una API o una app que ya tengas. Seguí
 [Conectar tu aplicación](conectar-aplicacion.md) para elegir el camino correcto.
 
 ## Ir más profundo

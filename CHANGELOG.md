@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-internal - 2026-12-23
+
+- Sincronizadas las guías en español (`docs/guias/`), los contratos de integración (`docs/integrations/`) y la referencia (`docs/reference/`) con el runtime `0.2.0-internal`: decisión en Go/Rust, Thin Laravel SDK, SDK Swift de iOS con verificación App Attest nativa o delegada, y modos móviles `transport_only` y `enforce`
+- Actualizado el canon de decisiones a `0.2.0-internal` y corregido el estado móvil: el cliente Swift ya existe y la aceptación en dispositivo físico sigue pendiente
+- `docs/architecture.md` suma la entrada pública de `abuseshield.net` por Cloudflare Pages y el relay en AWS Lambda, y la ruta de dominios de clientes por el portal, Pages y Cloudflare for SaaS
+- `api/abuseshield.openapi.yaml` pasa a `0.2.0-internal`: `/abuseshield/sensor-token` se documenta como GET, `/abuseshield/clearance` acepta `solution` o `nonce` y los estados que devuelve el runtime, y se agregan `/abuseshield/challenge` y `/abuseshield/beacon`. Las rutas administrativas siguen fuera del contrato público
+- `config/abuseshield.env.example` y `docs/configuration.md` quitan `ABUSE_SHIELD_NATIVE_SHADOW` y `ABUSE_SHIELD_NATIVE_ENFORCE`, usan `ABUSE_SHIELD_MOBILE_REGISTRY_MODE=transport_only` y agregan `ABUSE_SHIELD_APPLE_ATTEST_BACKEND`
+- Los enlaces que apuntaban a documentos internos del repositorio privado ahora apuntan a páginas publicadas aquí
+
 ## 0.1.7 - 2026-11-07
 
 - Sincronizadas las 20 guías operativas en español (`docs/guias/`), incluyendo `como-funciona.md`, `primera-hora.md`, `conectar-aplicacion.md`, `web.md`, `api-webview.md`, `android.md`, `ios.md`, `arquitectura.md`, `senales.md`, `privacidad.md`, `seguridad.md`, `configuracion.md` y `probar.md`

@@ -1,13 +1,13 @@
 # Elegir una edición
 
 La edición determina qué servicios se levantan juntos. No cambia la forma de
-instalar: desde la raíz del repositorio ejecuta `./abuseshield up <edición>`.
+instalar: desde la raíz del repositorio, ejecutá `./abuseshield up <edición>`.
 
 | Edición | Cuándo elegirla | Qué incorpora |
 |---|---|---|
-| `core` | Quieres conectar la protección y revisar el arranque desde la terminal | Entrada HTTP/HTTPS, aplicación, memoria compartida y comprobación de configuración |
-| `operations` | Necesitas revisar solicitudes y el estado del servicio a diario | Lo anterior, panel operativo, gráficos, logs, trazas y procesos Go/Rust de comparación |
-| `intelligence` | Necesitas conservar más eventos y relacionar actividad a lo largo del tiempo | Lo anterior, almacenamiento de eventos, análisis de conexiones y servicios adicionales de análisis |
+| `core` | Querés conectar la protección y revisar el arranque desde la terminal | Entrada HTTP/HTTPS, aplicación, memoria compartida y comprobación de configuración |
+| `operations` | Necesitás revisar solicitudes y el estado del servicio a diario | Lo anterior, panel operativo, gráficos, logs, trazas y procesos Go/Rust de comparación |
+| `intelligence` | Necesitás conservar más eventos y relacionar actividad a lo largo del tiempo | Lo anterior, almacenamiento de eventos, análisis de conexiones y servicios adicionales de análisis |
 | `lab` | Vas a probar cambios y provocar fallos en un entorno separado | Lo anterior y herramientas para pruebas de red y tráfico autorizado |
 
 Los procesos Go/Rust de `operations` comparan resultados con PHP por defecto.
@@ -28,7 +28,7 @@ flowchart TD
     probar --> lab[lab]
 ```
 
-Empieza por la edición más pequeña que cubra tu tarea. Añadir servicios aumenta
+Empezá por la edición más pequeña que cubra tu tarea. Añadir servicios aumenta
 memoria, almacenamiento y trabajo operativo; no mejora una integración que aún
 permite llegar directamente a la aplicación.
 
@@ -64,7 +64,7 @@ docker system df
 df -h .
 ```
 
-Revisa también si las solicitudes se vuelven lentas y si algún contenedor se
+Revisá también si las solicitudes se vuelven lentas y si algún contenedor se
 reinicia por falta de memoria. La [guía de servidor](servidor.md) separa requisitos
 del host, acceso remoto y publicación.
 
@@ -73,4 +73,4 @@ del host, acceso remoto y publicación.
 Cada edición tiene su propio proyecto y sus propios volúmenes. Detener `core`
 y arrancar `operations` no traslada automáticamente su historial ni sus claves.
 Tampoco pueden usar los mismos puertos a la vez. Antes de cambiar una instalación
-que ya recibe tráfico, sigue [cambios y recuperación](cambios.md).
+que ya recibe tráfico, seguí [cambios y recuperación](cambios.md).

@@ -5,7 +5,7 @@ y solo después llega a tu aplicación
 
 ## Antes de empezar
 
-Necesitas el dominio o dirección de prueba, la ubicación interna de tu
+Necesitás el dominio o dirección de prueba, la ubicación interna de tu
 aplicación y una edición de AbuseShield levantada
 
 ```bash
@@ -14,16 +14,15 @@ aplicación y una edición de AbuseShield levantada
 ./abuseshield integrate web --check
 ```
 
-`status` debe terminar con `ready: true`. Si no ocurre, corrige el arranque antes
+`status` debe terminar con `ready: true`. Si no ocurre, corregí el arranque antes
 de cambiar DNS, proxy o rutas
 
 ## Elegir cómo se conecta
 
 | Aplicación | Integración |
 |---|---|
-| Laravel | Instala el paquete y aplica el middleware a rutas explícitas |
-| Otro framework PHP | Ejecuta `WafKernel` en el punto de entrada |
-| Node, Go, Java, Python u otro lenguaje | Implementa la evaluación de preflight y el reenvío al origen privado; no hay un conector automático |
+| Laravel | Instala el Thin Laravel SDK (`src/`, 7 archivos) y aplica el middleware `abuseshield` a rutas explícitas |
+| Cualquier otro backend (Node, Go, Java, Python, PHP) | Coloca el proxy inverso Go `wafruntime` (`abuseshield-app`) o Nginx delante del origen privado (cero PHP-FPM) |
 
 ```mermaid
 flowchart LR
@@ -54,20 +53,15 @@ Route::middleware(['abuseshield'])->group(function (): void {
 });
 ```
 
-Incluye una prueba de aplicación que falle si una ruta sensible pierde el
+Agregá una prueba de aplicación que falle si una ruta sensible pierde el
 middleware. Health checks, archivos públicos y callbacks con autenticación propia
 deben quedar fuera solo cuando la exclusión sea intencional
 
-## Aplicación detrás de Nginx
+## Aplicación detrás de Nginx y Go `wafruntime`
 
-El filtro previo incluido usa `EdgePreflightGuard` y entrega las solicitudes al
-PHP del proyecto. `WafKernel::preflight()` es otra integración, que ejecuta la
-evaluación completa. Para un backend externo hay que configurar ambos extremos
-y conservar los bytes de la solicitud y las respuestas de intervención.
-Consulta el [contrato de integración web](../integrations/web.md) para elegir
-el recorrido antes de publicar.
+El contenedor `app` ejecuta el binario nativo `abuseshield-app` (Go `wafruntime` + `edgecontext`), sin PHP-FPM. Puede operar como proxy inverso directo delante de cualquier origen privado o recibir evaluaciones desde el Thin Laravel SDK vía `POST /v1/sdk/evaluate`. Consultá el [contrato de integración web](../integrations/web.md) antes de publicar.
 
-Mantén publicado únicamente el puerto de la entrada. PHP-FPM, Redis y el origen
+Mantené publicado únicamente el puerto de la entrada. `abuseshield-app`, Redis y el origen
 deben permanecer en una red privada
 
 ```text
@@ -75,7 +69,7 @@ Internet -> HTTPS -> Nginx AbuseShield -> aplicación privada
 ```
 
 La dirección del origen depende de tu infraestructura. Puede ser un servicio de
-Compose, una IP privada o un túnel interno. Comprueba desde otra red que ese
+Compose, una IP privada o un túnel interno. Comprobá desde otra red que ese
 origen no responda directamente
 
 No reenvíes cabeceras internas aportadas por el visitante. La entrada incluida
@@ -83,13 +77,13 @@ las elimina antes de añadir contexto propio
 
 ## Primera comprobación
 
-Usa una ruta sin efectos secundarios
+Usá una ruta sin efectos secundarios
 
 ```bash
 curl -i https://tu-dominio.example/health
 ```
 
-Después prueba una operación protegida con una cuenta de prueba. Conserva:
+Después probá una operación protegida con una cuenta de prueba. Conservá:
 
 - código HTTP
 - `X-AbuseShield-Action`
@@ -103,9 +97,9 @@ no llega al origen
 
 ## Activar sin romper usuarios
 
-1. empieza observando una ruta
-2. revisa navegadores normales, cookies bloqueadas y JavaScript desactivado
-3. comprueba redes compartidas, VPN y sesiones largas
+1. empezá observando una ruta
+2. revisá navegadores normales, cookies bloqueadas y JavaScript desactivado
+3. comprobá redes compartidas, VPN y sesiones largas
 4. habilita challenge antes de block
 5. amplía una ruta a la vez
 
@@ -114,7 +108,7 @@ sesión, recorrido y evidencia independiente antes de aumentar fricción
 
 ## Diagnóstico
 
-| Síntoma | Revisa primero |
+| Síntoma | Qué revisar primero |
 |---|---|
 | `502` | Dirección y puerto del origen dentro de la red |
 | Redirección infinita | `return_to`, HTTPS y ruta de clearance |

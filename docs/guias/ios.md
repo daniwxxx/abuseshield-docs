@@ -1,16 +1,15 @@
 # Conectar una app iOS
 
 Esta guía une una operación de iPhone o iPad con App Attest y con la decisión del
-servidor. AbuseShield emite un código de un solo uso, evita reutilizaciones y
-protege el canal hacia el servicio que comprueba App Attest. Tu instalación
-todavía debe operar ese verificador y añadir el cliente Swift
+servidor. AbuseShield emite un código de un solo uso, evita reutilizaciones,
+e incluye el paquete cliente Swift (`clients/ios/sdk`). Validar la prueba
+de Apple requiere el backend nativo o un verificador delegado, además de la cuenta Apple Developer.
 
 ## Estado de esta integración
 
-El adaptador servidor y su contrato autenticado están implementados. Este
-repositorio no incluye una biblioteca Swift ni un verificador App Attest
-completo. Ambos forman parte de la instalación hasta que existan componentes
-distribuibles y validados por separado
+El SDK Swift construye el sobre de App Attest. Una edición móvil
+configurada con `enforce` exige un veredicto autenticado del backend nativo Go o de un verificador delegado y valida que corresponda a la solicitud antes de reenviarla.
+[Configuración y contrato del verificador](../integrations/mobile-protocol.md).
 
 ## Qué necesitas
 
@@ -18,8 +17,8 @@ distribuibles y validados por separado
 - capacidad App Attest habilitada para la app
 - bundle ID exacto de la build
 - entorno App Attest correcto para desarrollo o distribución
-- verificador servidor que valide attestation, assertion y contador
-- secreto distinto para autenticar AbuseShield con ese verificador
+- backend nativo Go o verificador delegado que valide attestation, assertion y contador
+- secreto distinto para autenticar el canal únicamente si se usa el backend delegado
 - una edición de AbuseShield y Redis sano
 
 App Attest no funciona como una clave pegada en un `.env`. La app crea una clave
@@ -61,25 +60,18 @@ sequenceDiagram
 ```
 
 Copia la lista de ejemplo a una ubicación privada y deja únicamente tu bundle
-ID, operaciones, métodos y rutas. Genera la clave de firma fuera de la carpeta
-del proyecto
+ID, operaciones, métodos y rutas. Firma el registro con tu clave Ed25519
+gestionada fuera del repositorio, deposita el registro firmado y el keyring
+público en `deploy/mobile-config/` y verifica el contrato nativo Go + SDK Swift:
 
 ```bash
 cp docs/integrations/mobile-registry.unsigned.example.json /ruta/privada/mobile-registry.json
-php scripts/mobile-registry.php keygen \
-  --key-ref ios-registry-2026 \
-  --private /ruta/privada/mobile-registry.key \
-  --keyring deploy/mobile-config/keyring.json
-php scripts/mobile-registry.php sign \
-  --registry /ruta/privada/mobile-registry.json \
-  --private /ruta/privada/mobile-registry.key \
-  --output deploy/mobile-config/mobile-registry.signed.json
-php scripts/mobile-registry.php verify \
-  --registry deploy/mobile-config/mobile-registry.signed.json \
-  --keyring deploy/mobile-config/keyring.json
+./abuseshield integrate ios --check-provider
+cd native/go && go test -count=1 ./mobileintegrity/...
+cd clients/ios/sdk && swift test
 ```
 
-Genera un secreto aleatorio para el canal con el verificador y guárdalo en:
+Solo si elegís el backend delegado, genera un secreto aleatorio para el canal con el verificador y guárdalo en:
 
 ```text
 deploy/mobile-secrets/apple-attest-signing-secret
@@ -88,17 +80,21 @@ deploy/mobile-secrets/apple-attest-signing-secret
 El mismo secreto debe llegar al verificador por su sistema de secretos. No lo
 copies al proyecto Xcode ni al registro móvil
 
-## 2. Activar solo observación
+## 2. Probar enforcement en una edición aislada
+
+Para validar con Go y Redis en la misma edición, seguí la [configuración nativa](../integrations/mobile-protocol.md). El ejemplo siguiente corresponde al backend delegado.
 
 En el `.env` de la edición:
 
 ```dotenv
 ABUSE_SHIELD_MOBILE_INTEGRITY=true
 ABUSE_SHIELD_MOBILE_REQUIRE_SHARED_STATE=true
-ABUSE_SHIELD_MOBILE_REGISTRY_MODE=shadow
+ABUSE_SHIELD_MOBILE_REGISTRY_MODE=enforce
+ABUSE_SHIELD_UPSTREAM_URL=https://mobile-origin.example.internal
 ABUSE_SHIELD_MOBILE_REGISTRY_PATH=/run/abuseshield-mobile/mobile-registry.signed.json
 ABUSE_SHIELD_MOBILE_REGISTRY_KEYRING_PATH=/run/abuseshield-mobile/keyring.json
 ABUSE_SHIELD_MOBILE_PROVIDERS=apple_app_attest
+ABUSE_SHIELD_APPLE_ATTEST_BACKEND=delegated
 ABUSE_SHIELD_APPLE_ATTEST_VERIFIER_URL=https://verifier.internal.example/v1/verify
 ABUSE_SHIELD_APPLE_ATTEST_SIGNING_SECRET_PATH=/run/abuseshield-mobile-secrets/apple-attest-signing-secret
 ```
@@ -109,11 +105,9 @@ ABUSE_SHIELD_APPLE_ATTEST_SIGNING_SECRET_PATH=/run/abuseshield-mobile-secrets/ap
 ./abuseshield integrate ios --check
 ```
 
-Producción exige HTTPS para el verificador. La excepción HTTP local funciona
-solo en entorno local o testing, con debug activo y destino loopback
-
-`shadow` significa que la comprobación se ejecuta y deja evidencia, pero todavía
-no endurece la decisión para una persona
+El verificador usa HTTPS tanto en pruebas como en producción.
+La [guía del servidor móvil](../integrations/mobile-protocol.md) describe
+el registro firmado y la configuración del origen.
 
 ## 3. Añadir App Attest a la app
 
@@ -177,9 +171,8 @@ desarrollo sea distinto
 
 ## 6. Pasar de observar a aplicar
 
-Mantén solo observación (`shadow`) mientras compares dispositivos, reinstalaciones, versiones de
-iOS, background y caídas del verificador. Promueve una sola operación y conserva
-una vuelta inmediata a `shadow`
+Validá una edición aislada con dispositivos físicos, reinstalaciones,
+versiones de iOS y caídas del verificador. Empezá con una operación registrada.
 
 No bloquees una cuenta solo porque se generó una clave nueva. Las claves no
 sobreviven reinstalación, migración ni restauración desde backup
@@ -204,9 +197,9 @@ sobreviven reinstalación, migración ni restauración desde backup
 - reutilización, cambio de contenido y cambio de operación se rechazan
 - reinstalación y dispositivo sin soporte tienen conducta definida
 - caída del verificador es visible y recuperable
-- la integración puede volver a `shadow` sin publicar otra build
+- la validación de protocolo puede ejecutarse aparte en `transport_only`
 
-Hasta completar todos los puntos, conserva `shadow`. Las pruebas automatizadas
+Hasta completar todos los puntos, mantené el ensayo aislado de producción. Las pruebas automatizadas
 cierran el adaptador y el protocolo, no la validación de Apple en hardware
 
 Los mensajes HMAC, campos y respuestas están en la

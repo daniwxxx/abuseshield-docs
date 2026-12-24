@@ -8,7 +8,7 @@ recorridos de instalación están en [Conectar una aplicación](../guias/conecta
 | Superficie | Contrato |
 |---|---|
 | Aplicación Laravel | [Paquete, middleware y rutas](laravel.md) |
-| Aplicación detrás del edge | [Nginx y WafKernel](web.md) |
+| Aplicación detrás del edge | [Nginx y Go wafruntime](web.md) |
 
 ## API, webhook y WebView
 

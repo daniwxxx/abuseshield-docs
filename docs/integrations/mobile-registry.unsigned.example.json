@@ -25,7 +25,14 @@
           "provider": "apple_app_attest",
           "environment": "production",
           "credential_ref": "ios-production",
+          "apple_app_id_prefix": "ABCDE12345",
+          "apple_bundle_versions": ["42"],
           "operations": {
+            "enroll": {
+              "apple_enrollment": true,
+              "methods": ["POST"],
+              "paths": ["/v1/mobile/enroll"]
+            },
             "login": {
               "methods": ["POST"],
               "paths": ["/v1/login"]

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AbuseShield public HTTP contract
-  version: 0.1.7
+  version: 0.2.0-internal
   description: >-
     Publicly documented HTTP entrypoints and response shapes. Administrative
     authentication and deployment-specific operator routes are intentionally
@@ -46,41 +46,123 @@ paths:
             X-Correlation-ID:
               schema:
                 type: string
+  /abuseshield/challenge:
+    get:
+      summary: Render the progressive-friction challenge page
+      parameters:
+        - name: cid
+          in: query
+          required: false
+          description: Challenge identifier previously issued by the edge.
+          schema:
+            type: string
+            maxLength: 64
+      responses:
+        '200':
+          description: Challenge page, or an empty body when no challenge applies
+        '403':
+          description: Challenge denied or expired
+        '503':
+          description: Shared challenge state unavailable; client should retry
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+            X-AbuseShield-Action:
+              schema:
+                type: string
+                enum: [retry]
+  /abuseshield/beacon:
+    post:
+      summary: Submit one browser sensor sample or compact TLS metadata
+      description: >-
+        Accepts a single-use sensor sample bound to a sensor token, or compact
+        TLS fingerprint metadata. Raw personal data is not captured.
+      responses:
+        '200':
+          description: Beacon accepted
+        '202':
+          description: Beacon queued
+        '204':
+          description: Browser sensor beacon verified and recorded
+        '400':
+          description: Invalid JSON payload
+        '401':
+          description: Invalid or expired sensor token
+        '409':
+          description: Single-use sensor token replayed
+        '413':
+          description: Beacon payload too large
+        '415':
+          description: Unsupported beacon media type
+        '422':
+          description: Invalid beacon shape
+        '503':
+          description: Shared state unavailable; retry after the indicated delay
   /abuseshield/clearance:
     post:
-      summary: Submit a negotiated clearance proof
+      summary: Submit a proof-of-work solution or a temporal retry proof
+      description: >-
+        Accepts JSON or application/x-www-form-urlencoded. The proof is read
+        from solution, or from nonce when solution is empty. A valid proof
+        issues the abuseshield_clearance cookie.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [challenge_id, nonce]
-              additionalProperties: false
+              required: [challenge_id]
               properties:
                 challenge_id:
                   type: string
                   maxLength: 128
+                solution:
+                  type: string
+                  maxLength: 256
                 nonce:
                   type: string
-                  maxLength: 128
+                  maxLength: 256
+                  description: Accepted as the proof when solution is empty.
+                return_to:
+                  type: string
+                  maxLength: 2048
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [challenge_id]
+              properties:
+                challenge_id:
+                  type: string
+                solution:
+                  type: string
+                nonce:
+                  type: string
+                return_to:
+                  type: string
       responses:
         '200':
           description: Proof accepted for its bound context
         '400':
-          description: Invalid request shape
-        '403':
-          description: Proof rejected
-        '429':
-          description: Retry later
+          description: Invalid request shape or invalid payload
+        '404':
+          description: Unknown challenge
+        '405':
+          description: Method other than POST
+        '409':
+          description: Challenge already used
+        '410':
+          description: Challenge expired
         '503':
           description: Shared challenge state unavailable; client should retry
   /abuseshield/sensor-token:
-    post:
+    get:
       summary: Issue a short-lived actor-bound single-use sensor token
       responses:
         '200':
           description: Sensor token issued
+        '405':
+          description: Method other than GET
         '429':
           description: Token budget exceeded; retry later
         '503':
@@ -112,9 +194,15 @@ paths:
       responses:
         '200':
           description: Single-use nonce bound to operation, app_id, method, and path
+        '403':
+          description: Mobile operation is not registered
         '400':
-          description: Invalid request or unregistered mobile operation
+          description: Invalid JSON payload
+        '405':
+          description: Method other than POST
+        '422':
+          description: Invalid or unregistered request context
         '429':
           description: Nonce issuance budget exceeded
         '503':
-          description: Shared Redis state unavailable
+          description: Shared Redis state or mobile registry unavailable

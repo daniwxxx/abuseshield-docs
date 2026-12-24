@@ -1,6 +1,6 @@
 # Arquitectura pública
 
-Esta vista explica el recorrido de AbuseShield `0.1.7` sin exponer nombres internos ni detalles que ayuden a esquivar controles. Para una introducción orientada a tareas, consulta [Cómo funciona](guias/como-funciona.md) y [Cómo están conectadas las piezas](guias/arquitectura.md).
+Esta vista explica el recorrido de AbuseShield `0.2.0-internal` sin exponer nombres internos ni detalles que ayuden a esquivar controles. Para una introducción orientada a tareas, consulta [Cómo funciona](guias/como-funciona.md) y [Cómo están conectadas las piezas](guias/arquitectura.md).
 
 ## Recorrido de una solicitud
 
@@ -35,6 +35,39 @@ flowchart TD
     H --> F["Estado operativo (degraded / quarantine) o retry"]
     F --> X
 ```
+
+## Entrada pública de la web y dominios de clientes
+
+Además del recorrido de una aplicación protegida, la versión actual publica dos caminos de entrada administrados.
+
+```mermaid
+flowchart TD
+    visitor["Visitante de abuseshield.net"] -->|HTTPS| pages["Cloudflare Pages: gateway y caché de assets"]
+    pages -->|"HTML y solicitudes sin copia fresca"| relay["Relay en AWS Lambda"]
+    relay -->|"TLS verificado con CA privada"| origin["Origen web en AWS"]
+    origin --> decision{"Decisión del runtime"}
+    decision --> pages
+```
+
+El gateway guarda en el edge los recursos con identidad de contenido. El HTML no se guarda y se evalúa en el origen.
+
+```mermaid
+flowchart TD
+    owner["Cliente con passkey"] --> portal["Portal de clientes onboarding.abuseshield.net"]
+    portal -->|"verifica la propiedad del dominio"| dns["DNS público"]
+    portal --> pagesroute["Pages para dominios externos"]
+    portal --> saasroute["Cloudflare for SaaS customers.abuseshield.net"]
+    visitor["Visitante del dominio del cliente"] --> cname{"CNAME publicado"}
+    cname --> pagesroute
+    cname --> saasroute
+    pagesroute --> connector["Conector autenticado del cliente"]
+    saasroute --> connector
+    connector --> waf["Runtime de decisión del cliente"]
+    waf --> app["Aplicación del cliente"]
+    portal -.->|"comprueba el acceso público"| cname
+```
+
+El portal registra la cuenta, verifica el dominio y habilita la ruta solo cuando el CNAME, el certificado y una decisión del runtime coinciden. Pages es el proveedor predeterminado; un hostname ya registrado en Cloudflare for SaaS usa esa ruta. La comprobación de acceso público confirma una respuesta con una decisión válida y no cambia la ruta.
 
 ## Decisiones públicas vs estado operativo
 

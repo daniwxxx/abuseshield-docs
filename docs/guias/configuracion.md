@@ -1,7 +1,7 @@
 # Configurar sin perder el camino
 
 La configuración decide qué servicios arrancan, qué datos son confiables y qué
-acciones puede tomar AbuseShield. Empieza con una edición y cambia una sola causa
+acciones puede tomar AbuseShield. Empezá con una edición y cambiá una sola opción
 por vez
 
 ## Dónde vive cada cosa
@@ -19,7 +19,7 @@ flowchart TD
     guard -->|Inseguro| rechazo[BOOT DENIED]
 ```
 
-| Necesitas cambiar | Empieza aquí |
+| Qué querés cambiar | Dónde configurarlo |
 |---|---|
 | Servicios que se levantan | [Elegir una edición](ediciones.md) |
 | Claves y acceso al panel | [Claves y acceso](claves.md) |
@@ -29,7 +29,7 @@ flowchart TD
 
 ## Primer arranque
 
-Puedes dejar que la edición cree claves persistentes o ejecutar primero:
+Podés dejar que la edición cree claves persistentes o ejecutar primero:
 
 ```bash
 ./abuseshield setup core
@@ -42,11 +42,11 @@ y rechaza una combinación insegura antes de reemplazar la configuración existe
 
 ## Cambios seguros
 
-1. Guarda la revisión, edición y configuración actuales sin copiar secretos a Git
-2. Cambia una opción y revisa la configuración resultante
-3. Ejecuta el diagnóstico de la edición
+1. Guardá la revisión, edición y configuración actuales sin copiar secretos a Git
+2. Cambiá una opción y revisá la configuración resultante
+3. Ejecutá el diagnóstico de la edición
 4. Prueba una solicitud normal y el caso que motivó el cambio
-5. Conserva una forma comprobada de volver atrás
+5. Conservá una forma comprobada de volver atrás
 
 No uses una variable desconocida esperando que el sistema la interprete. Tampoco
 dupliques una clave con valores distintos en el archivo local y el almacenamiento
@@ -54,8 +54,8 @@ persistente
 
 ## Cuando el arranque se niega
 
-Lee el código de error, la causa, el riesgo y la corrección. Cambia el valor
-indicado y repite el mismo comando
+Leé el código de error, la causa, el riesgo y la corrección. Cambiá el valor
+indicado y repetí el mismo comando
 
 No conviertas el error en una advertencia ni desactives la comprobación en
 producción. El rechazo existe porque esa combinación rompe una garantía concreta
