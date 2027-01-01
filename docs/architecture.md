@@ -76,7 +76,7 @@ Fuente canónica: [Canon de decisiones](reference/decision-canon.md).
 | Categoría | Valores | Significado |
 | --- | --- | --- |
 | Decisiones de seguridad | `allow`, `observe`, `challenge`, `block` | Veredicto público sobre la solicitud dentro de un alcance concreto |
-| Resultado operacional | `retry` | Espera indicada (`Retry-After`) cuando el estado compartido del challenge no está disponible; no es veredicto contra el cliente |
+| Resultado operacional | `retry` | Espera registrada en telemetría. El runtime Go no la publica como veredicto: si el estado compartido no está disponible y la política es cerrada, responde `block` |
 | Estado del servicio o módulo | `degraded`, `quarantine` | Capacidad reducida de una dependencia o módulo; no equivale a riesgo del visitante |
 
 ## Fronteras que deben mantenerse

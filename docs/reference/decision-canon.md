@@ -46,26 +46,15 @@ Definiciones previas unificadas aquí (sin cambiar su texto salvo el puntero):
 veredicto de seguridad en este acto". Es reversible por definición y nunca
 condena al visitante ni declara riesgo cero.
 
-Hechos de código (todos operacionales, ninguno de política):
+Hechos de código del runtime actual:
 
-- `src/Services/EdgeChallengeService.php:412-426` (`unavailableResponse`):
-  `403` con `Retry-After: 5`, `X-AbuseShield-Action: retry`,
-  `X-AbuseShield-Status: degraded-local-cache`,
-  `X-AbuseShield-Reason: challenge_state_unavailable`. El comentario dice
-  literalmente: "shared-state loss is a retryable degradation, not a resolved
-  enforcement" y "never publish product action=block/challenge".
-- `src/Middleware/AbuseShield.php:1667-1668` y `:1711-1713`: cuando el
-  challenge no está disponible, la traza del guard pasa a
-  `action=retry` + `reason=challenge_state_unavailable`; `hard_block=false`.
-- `src/Services/EdgePreflightGuard.php:346,568,587,592`: los fallbacks de
-  preflight registran `retry` y responden `X-AbuseShield-Action: retry`
-  con `503`/`403` y `challenge_state_unavailable` o
-  `edge_preflight_exception_retry`.
-- `src/Services/RuntimeForensicsPipeline.php:484`: `retry` aparece como fase
-  forense de `replay_topology_drift`, no como acción de enforcement.
-- `docs/api/abuseshield.openapi.yaml:123,132,154`: `503` "Shared challenge
-  state unavailable; client should retry" con `enum: [retry]`; el preflight
-  devuelve `204 allow`, `401 challenge-or-block`, `403 block`, `503 retry`.
+- El runtime Go responde `503` con `action=block` cuando el estado
+  compartido del challenge o la evaluación no están disponibles y la
+  política es cerrada.
+- El preflight de Nginx traduce un bloqueo a `403` y un challenge a `401`.
+  No emite `X-AbuseShield-Action: retry`.
+- `retry` sigue reservado en telemetría como resultado operacional. El
+  runtime Go no lo publica como veredicto de visitante.
 
 Regla: ningún panel, métrica o runbook debe contar `retry` como
 `block`/`challenge`, ni como prueba de ataque, ni como absolución.
@@ -112,9 +101,9 @@ solo lectura):
 - Thin SDK PHP: `rg -c "'allow'|'observe'|'challenge'|'block'" src -g '*.php'`
   → **15 literales en 2 archivos** (`NativeSdkClient.php` 10,
   `Middleware/AbuseShield.php` 5); una sola validación (`NativeSdkClient.php:293`).
-- OpenAPI (`docs/api/abuseshield.openapi.yaml`): solo dos enums de acción,
-  `enum: [retry]` (`:132`) y `enum: [allow]` (`:148`); no hay enum
-  cuádruple duplicado que mantener.
+- OpenAPI (`api/abuseshield.openapi.yaml`): el contrato público documenta
+  el fallo cerrado del runtime Go con `block`. `retry` sigue siendo un
+  resultado operacional de telemetría, no una quinta decisión.
 
 Decisión: la duplicación es **manejable**. El conjunto está cerrado en tres
 validadores Go y uno en el SDK, y cada uno falla cerrado (`ErrInvalidRule`,

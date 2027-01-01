@@ -27,4 +27,4 @@ El paquete de distribución contiene el Compose de cada edición. Este repositor
 
 ## Arranque seguro
 
-Si falta un secreto, hay un placeholder, la consola está abierta sin autenticación o los umbrales están invertidos, el arranque debe quedar en `BOOT_DENIED`. Corregir la causa es parte de la instalación; bajar el guard para continuar no lo es.
+Si falta un secreto, hay un placeholder o la consola está abierta sin autenticación, el arranque debe quedar en `BOOT_DENIED`. Corregir la causa es parte de la instalación; bajar el guard para continuar no lo es.

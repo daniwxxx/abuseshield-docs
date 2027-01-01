@@ -42,12 +42,11 @@ flowchart TD
 
 ## Lo que ocurre dentro
 
-La decisión final vive hoy en PHP. Go y Rust ya pueden asumir una parte concreta
-del análisis de rutas repetidas cuando se activa su dueño en la memoria
-compartida. Si esa parte deja de responder, la cobertura se muestra como
-incompleta; no se vuelve a calcular en PHP a escondidas. La migración del
-recorrido completo sigue pendiente. Para entender una decisión, mira la acción,
-su alcance, los motivos y si faltó alguna dependencia
+La decisión final vive en el runtime Go de `abuseshield-app`. Rust aporta el
+análisis de entropía cuando ese servicio está conectado. Si una dependencia
+deja de responder, la cobertura se muestra como incompleta y el recorrido
+falla cerrado. Para entender una decisión, mira la acción, su alcance, los
+motivos y si faltó alguna dependencia.
 
 Redis mantiene memoria compartida entre procesos. Si deja de responder, el
 sistema muestra la degradación y limita lo que puede afirmar. La memoria temporal

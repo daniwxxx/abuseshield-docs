@@ -1,6 +1,6 @@
 # Laravel
 
-El paquete registra configuración, bindings, rutas auxiliares, comandos Artisan y el alias de middleware `abuseshield`. No añade protección global automáticamente.
+El paquete registra la configuración publicada y el alias de middleware `abuseshield`. No añade protección global, migraciones ni comandos Artisan.
 
 ## Instalar desde una revisión fija
 
@@ -25,12 +25,9 @@ Conserva `composer.lock` y registra el commit del checkout. Un repositorio `path
 
 ```bash
 php artisan vendor:publish --tag=abuseshield-config
-php artisan vendor:publish --tag=abuseshield-migrations
-php artisan migrate
-php artisan abuseshield:status
 ```
 
-Las migraciones se cargan automáticamente salvo que la configuración lo desactive. No publiques el panel o métricas sin middleware de autenticación.
+El runtime Go guarda el estado de decisión. El paquete Laravel no publica migraciones. Configurá `ABUSE_SHIELD_SDK_ENDPOINT` y `ABUSE_SHIELD_SDK_INTERNAL_TOKEN` con el mismo token interno del SDK, distinto del token de administración.
 
 ## Aplicar middleware
 
@@ -47,7 +44,7 @@ Si la aplicación debe estar protegida casi por completo, crea un grupo global d
 
 ## Tenant
 
-`abuseshield.tenant_id` es la autoridad para una instalación de tenant fijo. Si habilitas resolución por request, el manager exige tenant explícito para operaciones administrativas; no cae silenciosamente en `global`.
+`abuseshield.tenant_id` es la autoridad para una instalación de tenant fijo. El manager usa ese valor, o el tenant que un proxy de confianza haya saneado. No toma el tenant de una query pública y no cae en `global` cuando la configuración ya declara otro tenant.
 
 Nunca tomes el tenant de una query pública. Debe venir de host validado, credencial autenticada o contexto que el edge establezca y sanee.
 
@@ -61,8 +58,7 @@ El guard de readiness no puede desactivarse en `production` o `prod`.
 
 ```bash
 php artisan route:list
-php artisan abuseshield:status
-vendor/bin/phpunit -c build/phpunit.xml tests/AbuseShieldServiceProviderSecurityTest.php
+vendor/bin/phpunit
 ```
 
 La prueba de la aplicación debe incluir una ruta protegida y otra exclusión intencional. Confirma status, `X-AbuseShield-Action`, correlation ID y que el controlador solo se ejecuta cuando la acción permite continuar.

@@ -10,8 +10,8 @@ instalar: desde la raíz del repositorio, ejecutá `./abuseshield up <edición>`
 | `intelligence` | Necesitás conservar más eventos y relacionar actividad a lo largo del tiempo | Lo anterior, almacenamiento de eventos, análisis de conexiones y servicios adicionales de análisis |
 | `lab` | Vas a probar cambios y provocar fallos en un entorno separado | Lo anterior y herramientas para pruebas de red y tráfico autorizado |
 
-Los procesos Go/Rust de `operations` comparan resultados con PHP por defecto.
-Su presencia no significa que se haya promovido toda la decisión a código nativo.
+Los procesos Go/Rust de `operations` ejecutan la decisión y el análisis de
+sesión. Su presencia no sustituye la revisión del operador.
 En `intelligence`, JA4 resume características de una conexión cifrada; no
 identifica por sí solo a una persona. Si otra infraestructura termina la conexión
 antes, la información disponible cambia.

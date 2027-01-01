@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-internal - 2027-01-01
+
+- Las guías de arquitectura y ediciones describen la decisión en el runtime Go. Ya no dicen que el recorrido termina en PHP ni que Operations compara resultados con PHP
+- La guía Laravel deja de publicar migraciones y comandos Artisan que el paquete no registra, y nombra `ABUSE_SHIELD_SDK_INTERNAL_TOKEN`
+- El canon y el OpenAPI público documentan el fallo cerrado del runtime Go con `block`. `retry` queda como resultado operacional de telemetría
+- `config/abuseshield.env.example` y `docs/configuration.md` usan `ABUSE_SHIELD_METRICS` y los tokens del SDK. Quitan variables y umbrales que el runtime Go no lee
+
 ## 0.2.0-internal - 2026-12-23
 
 - Sincronizadas las guías en español (`docs/guias/`), los contratos de integración (`docs/integrations/`) y la referencia (`docs/reference/`) con el runtime `0.2.0-internal`: decisión en Go/Rust, Thin Laravel SDK, SDK Swift de iOS con verificación App Attest nativa o delegada, y modos móviles `transport_only` y `enforce`
