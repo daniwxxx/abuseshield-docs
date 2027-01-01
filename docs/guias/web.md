@@ -41,9 +41,6 @@ aplica el alias `abuseshield` solo donde hayas decidido proteger
 
 ```bash
 php artisan vendor:publish --tag=abuseshield-config
-php artisan vendor:publish --tag=abuseshield-migrations
-php artisan migrate
-php artisan abuseshield:status
 ```
 
 ```php

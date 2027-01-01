@@ -34,15 +34,12 @@ paths:
               schema:
                 type: string
         '503':
-          description: Shared challenge state unavailable; client should retry after Retry-After
+          description: Shared challenge state unavailable. The Go runtime fails closed with action block.
           headers:
             X-AbuseShield-Action:
               schema:
                 type: string
-                enum: [retry]
-            Retry-After:
-              schema:
-                type: integer
+                enum: [block]
             X-Correlation-ID:
               schema:
                 type: string
@@ -63,15 +60,12 @@ paths:
         '403':
           description: Challenge denied or expired
         '503':
-          description: Shared challenge state unavailable; client should retry
+          description: Shared challenge state unavailable. The Go runtime fails closed with action block.
           headers:
-            Retry-After:
-              schema:
-                type: integer
             X-AbuseShield-Action:
               schema:
                 type: string
-                enum: [retry]
+                enum: [block]
   /abuseshield/beacon:
     post:
       summary: Submit one browser sensor sample or compact TLS metadata
@@ -98,7 +92,7 @@ paths:
         '422':
           description: Invalid beacon shape
         '503':
-          description: Shared state unavailable; retry after the indicated delay
+          description: Shared state unavailable; the Go runtime fails closed
   /abuseshield/clearance:
     post:
       summary: Submit a proof-of-work solution or a temporal retry proof
@@ -154,7 +148,7 @@ paths:
         '410':
           description: Challenge expired
         '503':
-          description: Shared challenge state unavailable; client should retry
+          description: Shared challenge state unavailable. The Go runtime fails closed with action block.
   /abuseshield/sensor-token:
     get:
       summary: Issue a short-lived actor-bound single-use sensor token
